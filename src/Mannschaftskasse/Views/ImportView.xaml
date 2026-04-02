@@ -32,7 +32,6 @@
                 <!-- Import-Button -->
                 <Button Content="Import starten"
                         Command="{Binding ImportCommand}"
-                        IsEnabled="{Binding CanImport}"
                         Style="{StaticResource PrimaryButtonStyle}"
                         HorizontalAlignment="Left" />
 

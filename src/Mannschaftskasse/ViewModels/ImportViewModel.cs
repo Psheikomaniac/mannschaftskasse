@@ -20,6 +20,9 @@ public sealed partial class ImportViewModel : ObservableObject
     [ObservableProperty] private bool _isImporting;
     [ObservableProperty] private bool _canImport;
 
+    // Wenn CanImport sich ändert muss das Command seine CanExecute-Auswertung neu anstoßen
+    partial void OnCanImportChanged(bool value) => ImportCommand.NotifyCanExecuteChanged();
+
     public ObservableCollection<ImportLog> ImportHistory { get; } = [];
 
     public ImportViewModel(ICsvImportService importService, AppDbContext db)
