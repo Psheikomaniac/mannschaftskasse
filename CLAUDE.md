@@ -166,6 +166,16 @@ WPF-Desktop-Anwendung (.NET 8) zur Finanzverwaltung einer Handball-Mannschaftska
 - **Lösung**: Commit-Message in eine temporäre Datei schreiben und `git commit -F .commitmsg` verwenden, danach die Datei löschen
 - **Gilt für**: Alle git-Operationen die aus WSL via cmd.exe ausgeführt werden
 
+### WPF XAML: TextTransform und LetterSpacing existieren nicht
+- **Problem**: `<Setter Property="TextTransform" Value="Uppercase" />` und `<Setter Property="LetterSpacing" Value="1" />` sind CSS/Uno-Eigenschaften die in WPF nicht existieren — Build schlägt mit MC4005 fehl
+- **Lösung**: Einfach weglassen. Uppercase-Effekt in WPF nur mit Binding-Konverter oder `Typography.Capitals` erreichbar
+- **Gilt für**: Alle Style-Properties die aus Web-/CSS-Kontext bekannt sind
+
+### WPF XAML: TextBox.Text kann nicht doppelt gesetzt werden
+- **Problem**: Eine TextBox mit `Text="{Binding ...}"` und dann einem inneren `<Style>` der ebenfalls `Text` oder `Background` setzt schlägt mit MC3024 fehl: "Eigenschaft wurde bereits festgelegt"
+- **Lösung**: Placeholder-Effekte in WPF über einen separaten `TextBlock` mit `IsHitTestVisible="False"` dahinter realisieren, oder einfach weglassen für den POC
+- **Gilt für**: Alle TextBox-Styles mit Placeholder-Emulation in WPF
+
 ---
 
 ## Build und Run
