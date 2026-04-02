@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Mannschaftskasse.Services;
 using System.Collections.ObjectModel;
+using System.Windows;
 
 namespace Mannschaftskasse.ViewModels;
 
@@ -63,5 +64,13 @@ public sealed partial class PlayerListViewModel : ObservableObject
         PlayerCountText = activePlayers.Count == filtered.Count
             ? $"{activePlayers.Count} Spieler"
             : $"{filtered.Count} / {activePlayers.Count} Spieler";
+    }
+
+    [RelayCommand]
+    private async Task SetInactiveAsync(PlayerSummary? player)
+    {
+        if (player is null) return;
+        await _playerService.SetActiveAsync(player.PlayerId, false).ConfigureAwait(true);
+        await LoadAsync().ConfigureAwait(true);
     }
 }
