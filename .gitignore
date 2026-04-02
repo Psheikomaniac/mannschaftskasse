@@ -39,4 +39,4 @@ Thumbs.db
 .DS_Store
 
 # Data (CSV-Dateien nicht committen - enthalten echte Spielerdaten)
-data/
+/data/
