@@ -9,6 +9,7 @@ public sealed class DashboardService(AppDbContext db) : IDashboardService
     public async Task<DashboardStats> GetStatsAsync()
     {
         var dueStats = await db.Dues
+            .Where(d => !d.IsArchived)
             .GroupBy(d => d.PaymentStatus)
             .Select(g => new { Status = g.Key, Total = g.Sum(d => d.AmountCent) })
             .ToListAsync()
@@ -34,9 +35,9 @@ public sealed class DashboardService(AppDbContext db) : IDashboardService
             {
                 PlayerId = p.Id,
                 Name = p.Name,
-                OpenDuesCent = p.Dues.Where(d => d.PaymentStatus == PaymentStatus.Unpaid).Sum(d => d.AmountCent),
-                PaidDuesCent = p.Dues.Where(d => d.PaymentStatus == PaymentStatus.Paid).Sum(d => d.AmountCent),
-                ExemptDuesCent = p.Dues.Where(d => d.PaymentStatus == PaymentStatus.Exempt).Sum(d => d.AmountCent),
+                OpenDuesCent = p.Dues.Where(d => !d.IsArchived && d.PaymentStatus == PaymentStatus.Unpaid).Sum(d => d.AmountCent),
+                PaidDuesCent = p.Dues.Where(d => !d.IsArchived && d.PaymentStatus == PaymentStatus.Paid).Sum(d => d.AmountCent),
+                ExemptDuesCent = p.Dues.Where(d => !d.IsArchived && d.PaymentStatus == PaymentStatus.Exempt).Sum(d => d.AmountCent),
                 OpenPunishmentsCent = p.Punishments.Where(pu => pu.PaidDate == null).Sum(pu => pu.AmountCent),
                 PaidPunishmentsCent = p.Punishments.Where(pu => pu.PaidDate != null).Sum(pu => pu.AmountCent)
             })

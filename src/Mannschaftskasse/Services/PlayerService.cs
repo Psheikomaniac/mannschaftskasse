@@ -15,9 +15,9 @@ public sealed class PlayerService(AppDbContext db) : IPlayerService
             {
                 PlayerId = p.Id,
                 Name = p.Name,
-                OpenDuesCent = p.Dues.Where(d => d.PaymentStatus == PaymentStatus.Unpaid).Sum(d => d.AmountCent),
-                PaidDuesCent = p.Dues.Where(d => d.PaymentStatus == PaymentStatus.Paid).Sum(d => d.AmountCent),
-                ExemptDuesCent = p.Dues.Where(d => d.PaymentStatus == PaymentStatus.Exempt).Sum(d => d.AmountCent),
+                OpenDuesCent = p.Dues.Where(d => !d.IsArchived && d.PaymentStatus == PaymentStatus.Unpaid).Sum(d => d.AmountCent),
+                PaidDuesCent = p.Dues.Where(d => !d.IsArchived && d.PaymentStatus == PaymentStatus.Paid).Sum(d => d.AmountCent),
+                ExemptDuesCent = p.Dues.Where(d => !d.IsArchived && d.PaymentStatus == PaymentStatus.Exempt).Sum(d => d.AmountCent),
                 OpenPunishmentsCent = p.Punishments.Where(pu => pu.PaidDate == null).Sum(pu => pu.AmountCent),
                 PaidPunishmentsCent = p.Punishments.Where(pu => pu.PaidDate != null).Sum(pu => pu.AmountCent)
             })
@@ -34,7 +34,7 @@ public sealed class PlayerService(AppDbContext db) : IPlayerService
             {
                 p.Id,
                 p.Name,
-                Dues = p.Dues.OrderByDescending(d => d.CreatedDate).ToList(),
+                Dues = p.Dues.Where(d => !d.IsArchived).OrderByDescending(d => d.CreatedDate).ToList(),
                 Punishments = p.Punishments.OrderByDescending(pu => pu.CreatedDate).ToList(),
                 Transactions = p.Transactions.OrderByDescending(t => t.TransactionDate).ToList()
             })
