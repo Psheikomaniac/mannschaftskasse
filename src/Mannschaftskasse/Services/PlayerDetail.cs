@@ -8,6 +8,7 @@ public sealed class PlayerDetail
     public string Name { get; init; } = string.Empty;
     public int TotalOpenCent { get; init; }
     public int TotalPaidCent { get; init; }
+    public int GuthabenCent { get; init; }
     public IReadOnlyList<Due> Dues { get; init; } = [];
     public IReadOnlyList<Punishment> Punishments { get; init; } = [];
     public IReadOnlyList<Transaction> Transactions { get; init; } = [];

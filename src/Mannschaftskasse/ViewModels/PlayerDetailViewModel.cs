@@ -13,6 +13,7 @@ public sealed partial class PlayerDetailViewModel : ObservableObject
     [ObservableProperty] private string _playerName = string.Empty;
     [ObservableProperty] private int _totalOpenCent;
     [ObservableProperty] private int _totalPaidCent;
+    [ObservableProperty] private int _guthabenCent;
     [ObservableProperty] private bool _isLoading;
     [ObservableProperty] private string _errorMessage = string.Empty;
 
@@ -40,6 +41,7 @@ public sealed partial class PlayerDetailViewModel : ObservableObject
             PlayerName = detail.Name;
             TotalOpenCent = detail.TotalOpenCent;
             TotalPaidCent = detail.TotalPaidCent;
+            GuthabenCent = detail.GuthabenCent;
 
             Dues.Clear();
             foreach (var d in detail.Dues) Dues.Add(d);

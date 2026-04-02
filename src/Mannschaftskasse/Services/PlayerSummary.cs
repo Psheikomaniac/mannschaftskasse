@@ -9,6 +9,7 @@ public sealed class PlayerSummary
     public int ExemptDuesCent { get; init; }
     public int OpenPunishmentsCent { get; init; }
     public int PaidPunishmentsCent { get; init; }
+    public int OpenCreditCent { get; init; }
     public int TotalOpenCent => OpenDuesCent + OpenPunishmentsCent;
     public int TotalPaidCent => PaidDuesCent + PaidPunishmentsCent;
 }

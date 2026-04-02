@@ -18,8 +18,9 @@ public sealed class PlayerService(AppDbContext db) : IPlayerService
                 OpenDuesCent = p.Dues.Where(d => !d.IsArchived && d.PaymentStatus == PaymentStatus.Unpaid).Sum(d => d.AmountCent),
                 PaidDuesCent = p.Dues.Where(d => !d.IsArchived && d.PaymentStatus == PaymentStatus.Paid).Sum(d => d.AmountCent),
                 ExemptDuesCent = p.Dues.Where(d => !d.IsArchived && d.PaymentStatus == PaymentStatus.Exempt).Sum(d => d.AmountCent),
-                OpenPunishmentsCent = p.Punishments.Where(pu => pu.PaidDate == null).Sum(pu => pu.AmountCent),
-                PaidPunishmentsCent = p.Punishments.Where(pu => pu.PaidDate != null).Sum(pu => pu.AmountCent)
+                OpenPunishmentsCent = p.Punishments.Where(pu => pu.PaidDate == null && pu.Reason != "Guthaben" && pu.Reason != "Guthaben Rest").Sum(pu => pu.AmountCent),
+                PaidPunishmentsCent = p.Punishments.Where(pu => pu.PaidDate != null && pu.Reason != "Guthaben" && pu.Reason != "Guthaben Rest").Sum(pu => pu.AmountCent),
+                OpenCreditCent = p.Punishments.Where(pu => pu.PaidDate == null && (pu.Reason == "Guthaben" || pu.Reason == "Guthaben Rest")).Sum(pu => pu.AmountCent)
             })
             .ToListAsync()
             .ConfigureAwait(false);
@@ -45,9 +46,10 @@ public sealed class PlayerService(AppDbContext db) : IPlayerService
             throw new KeyNotFoundException($"Spieler mit ID {playerId} nicht gefunden.");
 
         var openDues = player.Dues.Where(d => d.PaymentStatus == PaymentStatus.Unpaid).Sum(d => d.AmountCent);
-        var openPunishments = player.Punishments.Where(pu => pu.PaidDate == null).Sum(pu => pu.AmountCent);
+        var openPunishments = player.Punishments.Where(pu => pu.PaidDate == null && pu.Reason != "Guthaben" && pu.Reason != "Guthaben Rest").Sum(pu => pu.AmountCent);
         var paidDues = player.Dues.Where(d => d.PaymentStatus == PaymentStatus.Paid).Sum(d => d.AmountCent);
-        var paidPunishments = player.Punishments.Where(pu => pu.PaidDate != null).Sum(pu => pu.AmountCent);
+        var paidPunishments = player.Punishments.Where(pu => pu.PaidDate != null && pu.Reason != "Guthaben" && pu.Reason != "Guthaben Rest").Sum(pu => pu.AmountCent);
+        var openCredit = player.Punishments.Where(pu => pu.PaidDate == null && (pu.Reason == "Guthaben" || pu.Reason == "Guthaben Rest")).Sum(pu => pu.AmountCent);
 
         return new PlayerDetail
         {
@@ -55,6 +57,7 @@ public sealed class PlayerService(AppDbContext db) : IPlayerService
             Name = player.Name,
             TotalOpenCent = openDues + openPunishments,
             TotalPaidCent = paidDues + paidPunishments,
+            GuthabenCent = openCredit,
             Dues = player.Dues,
             Punishments = player.Punishments,
             Transactions = player.Transactions

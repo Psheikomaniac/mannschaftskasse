@@ -20,6 +20,7 @@ public sealed class DashboardService(AppDbContext db) : IDashboardService
         var exemptDues = dueStats.FirstOrDefault(x => x.Status == PaymentStatus.Exempt)?.Total ?? 0;
 
         var punishmentStats = await db.Punishments
+            .Where(p => p.Reason != "Guthaben" && p.Reason != "Guthaben Rest")
             .GroupBy(p => p.PaidDate == null ? 0 : 1)
             .Select(g => new { Paid = g.Key, Total = g.Sum(p => p.AmountCent) })
             .ToListAsync()
@@ -27,6 +28,11 @@ public sealed class DashboardService(AppDbContext db) : IDashboardService
 
         var openPunishments = punishmentStats.FirstOrDefault(x => x.Paid == 0)?.Total ?? 0;
         var paidPunishments = punishmentStats.FirstOrDefault(x => x.Paid == 1)?.Total ?? 0;
+
+        var openCredit = await db.Punishments
+            .Where(p => p.PaidDate == null && (p.Reason == "Guthaben" || p.Reason == "Guthaben Rest"))
+            .SumAsync(p => p.AmountCent)
+            .ConfigureAwait(false);
 
         var playerCount = await db.Players.CountAsync().ConfigureAwait(false);
 
@@ -38,8 +44,9 @@ public sealed class DashboardService(AppDbContext db) : IDashboardService
                 OpenDuesCent = p.Dues.Where(d => !d.IsArchived && d.PaymentStatus == PaymentStatus.Unpaid).Sum(d => d.AmountCent),
                 PaidDuesCent = p.Dues.Where(d => !d.IsArchived && d.PaymentStatus == PaymentStatus.Paid).Sum(d => d.AmountCent),
                 ExemptDuesCent = p.Dues.Where(d => !d.IsArchived && d.PaymentStatus == PaymentStatus.Exempt).Sum(d => d.AmountCent),
-                OpenPunishmentsCent = p.Punishments.Where(pu => pu.PaidDate == null).Sum(pu => pu.AmountCent),
-                PaidPunishmentsCent = p.Punishments.Where(pu => pu.PaidDate != null).Sum(pu => pu.AmountCent)
+                OpenPunishmentsCent = p.Punishments.Where(pu => pu.PaidDate == null && pu.Reason != "Guthaben" && pu.Reason != "Guthaben Rest").Sum(pu => pu.AmountCent),
+                PaidPunishmentsCent = p.Punishments.Where(pu => pu.PaidDate != null && pu.Reason != "Guthaben" && pu.Reason != "Guthaben Rest").Sum(pu => pu.AmountCent),
+                OpenCreditCent = p.Punishments.Where(pu => pu.PaidDate == null && (pu.Reason == "Guthaben" || pu.Reason == "Guthaben Rest")).Sum(pu => pu.AmountCent)
             })
             .OrderByDescending(p => p.OpenDuesCent + p.OpenPunishmentsCent)
             .Take(10)
@@ -53,6 +60,7 @@ public sealed class DashboardService(AppDbContext db) : IDashboardService
             ExemptDuesCent = exemptDues,
             OpenPunishmentsCent = openPunishments,
             PaidPunishmentsCent = paidPunishments,
+            OpenCreditCent = openCredit,
             TotalOpenCent = openDues + openPunishments,
             TotalPaidCent = paidDues + paidPunishments,
             TotalExemptCent = exemptDues,

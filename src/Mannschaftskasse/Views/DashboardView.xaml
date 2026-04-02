@@ -82,6 +82,7 @@
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
                                 <TextBlock Text="Offen" Foreground="{StaticResource TextSecondary}" FontSize="11" />
@@ -92,6 +93,11 @@
                                 <TextBlock Text="Bezahlt" Foreground="{StaticResource TextSecondary}" FontSize="11" />
                                 <TextBlock Text="{Binding PaidPunishmentsCent, Converter={StaticResource CentToEuro}}"
                                            Foreground="#48BB78" FontWeight="SemiBold" FontSize="15" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Guthaben offen" Foreground="{StaticResource TextSecondary}" FontSize="11" />
+                                <TextBlock Text="{Binding OpenCreditCent, Converter={StaticResource CentToEuro}}"
+                                           Foreground="#4299E1" FontWeight="SemiBold" FontSize="15" />
                             </StackPanel>
                         </Grid>
                     </StackPanel>

@@ -17,6 +17,7 @@ public sealed partial class DashboardViewModel : ObservableObject
     [ObservableProperty] private int _exemptDuesCent;
     [ObservableProperty] private int _openPunishmentsCent;
     [ObservableProperty] private int _paidPunishmentsCent;
+    [ObservableProperty] private int _openCreditCent;
     [ObservableProperty] private int _playerCount;
     [ObservableProperty] private bool _isLoading;
     [ObservableProperty] private string _errorMessage = string.Empty;
@@ -44,6 +45,7 @@ public sealed partial class DashboardViewModel : ObservableObject
             ExemptDuesCent = stats.ExemptDuesCent;
             OpenPunishmentsCent = stats.OpenPunishmentsCent;
             PaidPunishmentsCent = stats.PaidPunishmentsCent;
+            OpenCreditCent = stats.OpenCreditCent;
             PlayerCount = stats.PlayerCount;
 
             TopDebtors.Clear();

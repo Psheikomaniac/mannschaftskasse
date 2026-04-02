@@ -10,6 +10,7 @@ public sealed class DashboardStats
     public int ExemptDuesCent { get; init; }
     public int OpenPunishmentsCent { get; init; }
     public int PaidPunishmentsCent { get; init; }
+    public int OpenCreditCent { get; init; }
     public int PlayerCount { get; init; }
     public IReadOnlyList<PlayerSummary> TopDebtors { get; init; } = [];
 }

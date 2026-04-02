@@ -22,13 +22,20 @@
         </DockPanel>
 
         <!-- Zusammenfassung -->
-        <UniformGrid DockPanel.Dock="Top" Columns="2" Margin="0,0,0,20" MaxWidth="400"
+        <UniformGrid DockPanel.Dock="Top" Columns="3" Margin="0,0,0,20" MaxWidth="580"
                      HorizontalAlignment="Left">
             <Border Style="{StaticResource StatCardStyle}" Margin="0,0,8,0">
                 <StackPanel>
                     <TextBlock Text="OFFEN" Style="{StaticResource StatLabelStyle}" />
                     <TextBlock Text="{Binding TotalOpenCent, Converter={StaticResource CentToEuro}}"
                                Style="{StaticResource StatValueStyle}" Foreground="#F56565" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource StatCardStyle}" Margin="8,0,8,0">
+                <StackPanel>
+                    <TextBlock Text="GUTHABEN" Style="{StaticResource StatLabelStyle}" />
+                    <TextBlock Text="{Binding GuthabenCent, Converter={StaticResource CentToEuro}}"
+                               Style="{StaticResource StatValueStyle}" Foreground="#4299E1" />
                 </StackPanel>
             </Border>
             <Border Style="{StaticResource StatCardStyle}" Margin="8,0,0,0">
