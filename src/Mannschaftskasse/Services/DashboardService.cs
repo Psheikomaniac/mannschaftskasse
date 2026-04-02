@@ -1,0 +1,62 @@
+using Mannschaftskasse.Data;
+using Mannschaftskasse.Models;
+using Microsoft.EntityFrameworkCore;
+
+namespace Mannschaftskasse.Services;
+
+public sealed class DashboardService(AppDbContext db) : IDashboardService
+{
+    public async Task<DashboardStats> GetStatsAsync()
+    {
+        var dueStats = await db.Dues
+            .GroupBy(d => d.PaymentStatus)
+            .Select(g => new { Status = g.Key, Total = g.Sum(d => d.AmountCent) })
+            .ToListAsync()
+            .ConfigureAwait(false);
+
+        var openDues = dueStats.FirstOrDefault(x => x.Status == PaymentStatus.Unpaid)?.Total ?? 0;
+        var paidDues = dueStats.FirstOrDefault(x => x.Status == PaymentStatus.Paid)?.Total ?? 0;
+        var exemptDues = dueStats.FirstOrDefault(x => x.Status == PaymentStatus.Exempt)?.Total ?? 0;
+
+        var punishmentStats = await db.Punishments
+            .GroupBy(p => p.PaidDate == null ? 0 : 1)
+            .Select(g => new { Paid = g.Key, Total = g.Sum(p => p.AmountCent) })
+            .ToListAsync()
+            .ConfigureAwait(false);
+
+        var openPunishments = punishmentStats.FirstOrDefault(x => x.Paid == 0)?.Total ?? 0;
+        var paidPunishments = punishmentStats.FirstOrDefault(x => x.Paid == 1)?.Total ?? 0;
+
+        var playerCount = await db.Players.CountAsync().ConfigureAwait(false);
+
+        var topDebtors = await db.Players
+            .Select(p => new PlayerSummary
+            {
+                PlayerId = p.Id,
+                Name = p.Name,
+                OpenDuesCent = p.Dues.Where(d => d.PaymentStatus == PaymentStatus.Unpaid).Sum(d => d.AmountCent),
+                PaidDuesCent = p.Dues.Where(d => d.PaymentStatus == PaymentStatus.Paid).Sum(d => d.AmountCent),
+                ExemptDuesCent = p.Dues.Where(d => d.PaymentStatus == PaymentStatus.Exempt).Sum(d => d.AmountCent),
+                OpenPunishmentsCent = p.Punishments.Where(pu => pu.PaidDate == null).Sum(pu => pu.AmountCent),
+                PaidPunishmentsCent = p.Punishments.Where(pu => pu.PaidDate != null).Sum(pu => pu.AmountCent)
+            })
+            .OrderByDescending(p => p.OpenDuesCent + p.OpenPunishmentsCent)
+            .Take(10)
+            .ToListAsync()
+            .ConfigureAwait(false);
+
+        return new DashboardStats
+        {
+            OpenDuesCent = openDues,
+            PaidDuesCent = paidDues,
+            ExemptDuesCent = exemptDues,
+            OpenPunishmentsCent = openPunishments,
+            PaidPunishmentsCent = paidPunishments,
+            TotalOpenCent = openDues + openPunishments,
+            TotalPaidCent = paidDues + paidPunishments,
+            TotalExemptCent = exemptDues,
+            PlayerCount = playerCount,
+            TopDebtors = topDebtors
+        };
+    }
+}

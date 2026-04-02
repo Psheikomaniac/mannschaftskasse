@@ -1,0 +1,61 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Mannschaftskasse.Services;
+using System.Collections.ObjectModel;
+
+namespace Mannschaftskasse.ViewModels;
+
+public sealed partial class PlayerListViewModel : ObservableObject
+{
+    private readonly IPlayerService _playerService;
+    private List<PlayerSummary> _allPlayers = [];
+
+    [ObservableProperty] private string _searchText = string.Empty;
+    [ObservableProperty] private bool _isLoading;
+    [ObservableProperty] private string _errorMessage = string.Empty;
+    [ObservableProperty] private string _playerCountText = string.Empty;
+
+    public ObservableCollection<PlayerSummary> Players { get; } = [];
+
+    public PlayerListViewModel(IPlayerService playerService)
+    {
+        _playerService = playerService;
+    }
+
+    partial void OnSearchTextChanged(string value) => ApplyFilter(value);
+
+    [RelayCommand]
+    public async Task LoadAsync()
+    {
+        IsLoading = true;
+        ErrorMessage = string.Empty;
+        try
+        {
+            _allPlayers = [.. await _playerService.GetAllSummariesAsync().ConfigureAwait(true)];
+            ApplyFilter(SearchText);
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Fehler beim Laden: {ex.Message}";
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    private void ApplyFilter(string filter)
+    {
+        var filtered = string.IsNullOrWhiteSpace(filter)
+            ? _allPlayers
+            : _allPlayers.Where(p => p.Name.Contains(filter, StringComparison.OrdinalIgnoreCase)).ToList();
+
+        Players.Clear();
+        foreach (var p in filtered)
+            Players.Add(p);
+
+        PlayerCountText = _allPlayers.Count == filtered.Count
+            ? $"{_allPlayers.Count} Spieler"
+            : $"{filtered.Count} / {_allPlayers.Count} Spieler";
+    }
+}
