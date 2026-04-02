@@ -62,6 +62,9 @@
                 <DataGridTextColumn Header="Bez. Strafen"
                                     Binding="{Binding PaidPunishmentsCent, Converter={StaticResource CentToEuro}}"
                                     Width="130" />
+                <DataGridTextColumn Header="Guthaben"
+                                    Binding="{Binding OpenCreditCent, Converter={StaticResource CentToEuro}}"
+                                    Width="110" />
                 <DataGridTextColumn Header="Gesamt offen"
                                     Binding="{Binding TotalOpenCent, Converter={StaticResource CentToEuro}}"
                                     Width="130" />
