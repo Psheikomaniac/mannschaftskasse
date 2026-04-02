@@ -1,0 +1,63 @@
+<UserControl x:Class="Mannschaftskasse.Views.ImportView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <DockPanel>
+        <TextBlock Text="Import" Style="{StaticResource PageTitleStyle}" DockPanel.Dock="Top" />
+
+        <!-- Import-Panel -->
+        <Border DockPanel.Dock="Top" Style="{StaticResource StatCardStyle}" Margin="0,0,0,20"
+                MaxWidth="600" HorizontalAlignment="Left">
+            <StackPanel>
+                <!-- Dateiauswahl -->
+                <TextBlock Text="CSV-Datei" Foreground="{StaticResource TextSecondary}"
+                           FontSize="11" FontWeight="SemiBold" Margin="0,0,0,6" />
+                <DockPanel Margin="0,0,0,12">
+                    <Button Content="Datei auswählen..."
+                            Command="{Binding SelectFileCommand}"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            DockPanel.Dock="Left" Margin="0,0,10,0" />
+                    <TextBlock Text="{Binding SelectedFilePath, FallbackValue='Keine Datei ausgewählt'}"
+                               VerticalAlignment="Center" Foreground="{StaticResource TextSecondary}"
+                               FontSize="12" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+
+                <!-- Erkannter Typ -->
+                <TextBlock Foreground="{StaticResource TextSecondary}" FontSize="12" Margin="0,0,0,12">
+                    <Run Text="Erkannter Typ: " />
+                    <Run Text="{Binding DetectedFileType, FallbackValue='—'}"
+                         FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}" />
+                </TextBlock>
+
+                <!-- Import-Button -->
+                <Button Content="Import starten"
+                        Command="{Binding ImportCommand}"
+                        IsEnabled="{Binding CanImport}"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        HorizontalAlignment="Left" />
+
+                <!-- Fortschritt/Status -->
+                <Border Margin="0,14,0,0"
+                        Visibility="{Binding StatusMessage, Converter={StaticResource StringToVisibility}}">
+                    <TextBlock Text="{Binding StatusMessage}" FontSize="13"
+                               Foreground="{StaticResource TextPrimary}" TextWrapping="Wrap" />
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- Import-Historie -->
+        <TextBlock Text="Import-Historie" Style="{StaticResource SectionHeaderStyle}"
+                   DockPanel.Dock="Top" />
+        <DataGrid ItemsSource="{Binding ImportHistory}" Style="{StaticResource AppDataGridStyle}">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Datum"
+                                    Binding="{Binding ImportedAt, StringFormat='dd.MM.yyyy HH:mm'}"
+                                    Width="150" />
+                <DataGridTextColumn Header="Datei" Binding="{Binding FileName}" Width="*" />
+                <DataGridTextColumn Header="Typ" Binding="{Binding FileType}" Width="120" />
+                <DataGridTextColumn Header="Datensätze" Binding="{Binding RecordsImported}"
+                                    Width="100" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</UserControl>

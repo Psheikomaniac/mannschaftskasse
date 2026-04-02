@@ -1,0 +1,114 @@
+<UserControl x:Class="Mannschaftskasse.Views.PlayerDetailView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="clr-namespace:Mannschaftskasse.Converters">
+    <UserControl.Resources>
+        <conv:CentToEuroConverter x:Key="CentToEuro" />
+        <conv:PaymentStatusToTextConverter x:Key="StatusText" />
+        <conv:PaymentStatusToColorConverter x:Key="StatusColor" />
+        <conv:NullableDateConverter x:Key="NullableDate" />
+        <conv:PaidDateToTextConverter x:Key="PaidDateText" />
+        <conv:PaidDateToColorConverter x:Key="PaidDateColor" />
+    </UserControl.Resources>
+
+    <DockPanel>
+        <!-- Header mit Zurück-Button -->
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+            <Button Content="← Zurück" Style="{StaticResource BackButtonStyle}"
+                    DockPanel.Dock="Left" Click="BackButton_Click"
+                    VerticalAlignment="Center" Margin="0,0,16,0" />
+            <TextBlock Text="{Binding PlayerName}" Style="{StaticResource PageTitleStyle}"
+                       VerticalAlignment="Center" Margin="0,0,0,0" />
+        </DockPanel>
+
+        <!-- Zusammenfassung -->
+        <UniformGrid DockPanel.Dock="Top" Columns="2" Margin="0,0,0,20" MaxWidth="400"
+                     HorizontalAlignment="Left">
+            <Border Style="{StaticResource StatCardStyle}" Margin="0,0,8,0">
+                <StackPanel>
+                    <TextBlock Text="OFFEN" Style="{StaticResource StatLabelStyle}" />
+                    <TextBlock Text="{Binding TotalOpenCent, Converter={StaticResource CentToEuro}}"
+                               Style="{StaticResource StatValueStyle}" Foreground="#F56565" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource StatCardStyle}" Margin="8,0,0,0">
+                <StackPanel>
+                    <TextBlock Text="BEZAHLT" Style="{StaticResource StatLabelStyle}" />
+                    <TextBlock Text="{Binding TotalPaidCent, Converter={StaticResource CentToEuro}}"
+                               Style="{StaticResource StatValueStyle}" Foreground="#48BB78" />
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <!-- Drei DataGrids in TabControl -->
+        <TabControl DockPanel.Dock="Top">
+
+            <!-- Beiträge -->
+            <TabItem Header="{Binding DuesHeader}">
+                <DataGrid ItemsSource="{Binding Dues}" Style="{StaticResource AppDataGridStyle}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Beitrag" Binding="{Binding DueName}" Width="*" />
+                        <DataGridTextColumn Header="Betrag"
+                                            Binding="{Binding AmountCent, Converter={StaticResource CentToEuro}}"
+                                            Width="110" />
+                        <DataGridTemplateColumn Header="Status" Width="90">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding PaymentStatus, Converter={StaticResource StatusText}}"
+                                               Foreground="{Binding PaymentStatus, Converter={StaticResource StatusColor}}"
+                                               FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Bezahlt am"
+                                            Binding="{Binding PaymentDate, Converter={StaticResource NullableDate}}"
+                                            Width="110" />
+                        <DataGridTextColumn Header="Erstellt am"
+                                            Binding="{Binding CreatedDate, Converter={StaticResource NullableDate}}"
+                                            Width="110" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
+            <!-- Strafen -->
+            <TabItem Header="{Binding PunishmentsHeader}">
+                <DataGrid ItemsSource="{Binding Punishments}" Style="{StaticResource AppDataGridStyle}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Datum"
+                                            Binding="{Binding CreatedDate, Converter={StaticResource NullableDate}}"
+                                            Width="110" />
+                        <DataGridTextColumn Header="Grund" Binding="{Binding Reason}" Width="*" />
+                        <DataGridTextColumn Header="Betrag"
+                                            Binding="{Binding AmountCent, Converter={StaticResource CentToEuro}}"
+                                            Width="100" />
+                        <DataGridTemplateColumn Header="Bezahlt" Width="110">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding PaidDate, Converter={StaticResource PaidDateText}}"
+                                               Foreground="{Binding PaidDate, Converter={StaticResource PaidDateColor}}"
+                                               FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
+            <!-- Transaktionen -->
+            <TabItem Header="{Binding TransactionsHeader}">
+                <DataGrid ItemsSource="{Binding Transactions}" Style="{StaticResource AppDataGridStyle}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Datum"
+                                            Binding="{Binding TransactionDate, Converter={StaticResource NullableDate}}"
+                                            Width="110" />
+                        <DataGridTextColumn Header="Betreff" Binding="{Binding Subject}" Width="*" />
+                        <DataGridTextColumn Header="Betrag"
+                                            Binding="{Binding AmountCent, Converter={StaticResource CentToEuro}}"
+                                            Width="110" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
+        </TabControl>
+    </DockPanel>
+</UserControl>
