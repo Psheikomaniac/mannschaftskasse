@@ -14,6 +14,9 @@ public sealed partial class PlayerDetailViewModel : ObservableObject
     [ObservableProperty] private int _totalOpenCent;
     [ObservableProperty] private int _totalPaidCent;
     [ObservableProperty] private int _guthabenCent;
+    [ObservableProperty] private bool _isActive;
+
+    private int _currentPlayerId;
     [ObservableProperty] private bool _isLoading;
     [ObservableProperty] private string _errorMessage = string.Empty;
 
@@ -33,6 +36,7 @@ public sealed partial class PlayerDetailViewModel : ObservableObject
     [RelayCommand]
     public async Task LoadAsync(int playerId)
     {
+        _currentPlayerId = playerId;
         IsLoading = true;
         ErrorMessage = string.Empty;
         try
@@ -42,6 +46,7 @@ public sealed partial class PlayerDetailViewModel : ObservableObject
             TotalOpenCent = detail.TotalOpenCent;
             TotalPaidCent = detail.TotalPaidCent;
             GuthabenCent = detail.GuthabenCent;
+            IsActive = detail.IsActive;
 
             Dues.Clear();
             foreach (var d in detail.Dues) Dues.Add(d);
@@ -64,5 +69,33 @@ public sealed partial class PlayerDetailViewModel : ObservableObject
         {
             IsLoading = false;
         }
+    }
+
+    [RelayCommand]
+    private async Task ToggleActiveAsync()
+    {
+        await _playerService.SetActiveAsync(_currentPlayerId, !IsActive).ConfigureAwait(true);
+        await LoadAsync(_currentPlayerId).ConfigureAwait(true);
+    }
+
+    [RelayCommand]
+    private async Task MarkDueAsPaidAsync(int dueId)
+    {
+        await _playerService.MarkDueAsPaidAsync(dueId).ConfigureAwait(true);
+        await LoadAsync(_currentPlayerId).ConfigureAwait(true);
+    }
+
+    [RelayCommand]
+    private async Task MarkPunishmentAsPaidAsync(int punishmentId)
+    {
+        await _playerService.MarkPunishmentAsPaidAsync(punishmentId).ConfigureAwait(true);
+        await LoadAsync(_currentPlayerId).ConfigureAwait(true);
+    }
+
+    [RelayCommand]
+    private async Task MarkAllOpenAsPaidAsync()
+    {
+        await _playerService.MarkAllOpenAsPaidAsync(_currentPlayerId).ConfigureAwait(true);
+        await LoadAsync(_currentPlayerId).ConfigureAwait(true);
     }
 }

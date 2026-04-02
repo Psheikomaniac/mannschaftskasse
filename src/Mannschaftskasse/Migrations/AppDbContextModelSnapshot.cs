@@ -94,6 +94,9 @@ namespace Mannschaftskasse.Migrations
                     b.Property<string>("ExternalUserId")
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("TEXT");

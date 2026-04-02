@@ -4,6 +4,7 @@
              xmlns:conv="clr-namespace:Mannschaftskasse.Converters">
     <UserControl.Resources>
         <conv:CentToEuroConverter x:Key="CentToEuro" />
+        <conv:CountToVisibilityConverter x:Key="CountToVisibility" />
     </UserControl.Resources>
 
     <DockPanel>
@@ -24,7 +25,7 @@
                  Width="300" HorizontalAlignment="Left"
                  Margin="0,0,0,12" />
 
-        <!-- Spielerliste -->
+        <!-- Aktive Spielerliste -->
         <DataGrid ItemsSource="{Binding Players}"
                   Style="{StaticResource AppDataGridStyle}"
                   MouseDoubleClick="DataGrid_MouseDoubleClick">
@@ -41,6 +42,29 @@
                                     Width="130" />
                 <DataGridTextColumn Header="Bez. Strafen"
                                     Binding="{Binding PaidPunishmentsCent, Converter={StaticResource CentToEuro}}"
+                                    Width="130" />
+                <DataGridTextColumn Header="Gesamt offen"
+                                    Binding="{Binding TotalOpenCent, Converter={StaticResource CentToEuro}}"
+                                    Width="130" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Inaktive Spieler -->
+        <TextBlock Text="Inaktive Spieler" Style="{StaticResource SectionHeaderStyle}"
+                   DockPanel.Dock="Top" Margin="0,20,0,8"
+                   Visibility="{Binding InactivePlayers.Count, Converter={StaticResource CountToVisibility}}" />
+        <DataGrid ItemsSource="{Binding InactivePlayers}"
+                  Style="{StaticResource AppDataGridStyle}"
+                  Background="#F7F7F7" AlternatingRowBackground="#F0F0F0"
+                  MouseDoubleClick="InactiveDataGrid_MouseDoubleClick"
+                  Visibility="{Binding InactivePlayers.Count, Converter={StaticResource CountToVisibility}}">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*" MinWidth="150" />
+                <DataGridTextColumn Header="Offen Beiträge"
+                                    Binding="{Binding OpenDuesCent, Converter={StaticResource CentToEuro}}"
+                                    Width="130" />
+                <DataGridTextColumn Header="Offen Strafen"
+                                    Binding="{Binding OpenPunishmentsCent, Converter={StaticResource CentToEuro}}"
                                     Width="130" />
                 <DataGridTextColumn Header="Gesamt offen"
                                     Binding="{Binding TotalOpenCent, Converter={StaticResource CentToEuro}}"

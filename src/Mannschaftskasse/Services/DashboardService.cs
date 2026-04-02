@@ -9,7 +9,7 @@ public sealed class DashboardService(AppDbContext db) : IDashboardService
     public async Task<DashboardStats> GetStatsAsync()
     {
         var dueStats = await db.Dues
-            .Where(d => !d.IsArchived)
+            .Where(d => !d.IsArchived && d.Player.IsActive)
             .GroupBy(d => d.PaymentStatus)
             .Select(g => new { Status = g.Key, Total = g.Sum(d => d.AmountCent) })
             .ToListAsync()
@@ -20,7 +20,7 @@ public sealed class DashboardService(AppDbContext db) : IDashboardService
         var exemptDues = dueStats.FirstOrDefault(x => x.Status == PaymentStatus.Exempt)?.Total ?? 0;
 
         var punishmentStats = await db.Punishments
-            .Where(p => p.Reason != "Guthaben" && p.Reason != "Guthaben Rest")
+            .Where(p => p.Reason != "Guthaben" && p.Reason != "Guthaben Rest" && p.Player.IsActive)
             .GroupBy(p => p.PaidDate == null ? 0 : 1)
             .Select(g => new { Paid = g.Key, Total = g.Sum(p => p.AmountCent) })
             .ToListAsync()
@@ -30,13 +30,14 @@ public sealed class DashboardService(AppDbContext db) : IDashboardService
         var paidPunishments = punishmentStats.FirstOrDefault(x => x.Paid == 1)?.Total ?? 0;
 
         var openCredit = await db.Punishments
-            .Where(p => p.PaidDate == null && (p.Reason == "Guthaben" || p.Reason == "Guthaben Rest"))
+            .Where(p => p.PaidDate == null && (p.Reason == "Guthaben" || p.Reason == "Guthaben Rest") && p.Player.IsActive)
             .SumAsync(p => p.AmountCent)
             .ConfigureAwait(false);
 
-        var playerCount = await db.Players.CountAsync().ConfigureAwait(false);
+        var playerCount = await db.Players.Where(p => p.IsActive).CountAsync().ConfigureAwait(false);
 
         var topDebtors = await db.Players
+            .Where(p => p.IsActive)
             .Select(p => new PlayerSummary
             {
                 PlayerId = p.Id,

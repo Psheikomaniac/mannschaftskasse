@@ -21,4 +21,13 @@ public partial class PlayerListView : UserControl
             mainVm?.NavigateToPlayerDetailCommand.Execute(player.PlayerId);
         }
     }
+
+    private void InactiveDataGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is DataGrid grid && grid.SelectedItem is PlayerSummary player)
+        {
+            var mainVm = Application.Current.MainWindow?.DataContext as MainViewModel;
+            mainVm?.NavigateToPlayerDetailCommand.Execute(player.PlayerId);
+        }
+    }
 }

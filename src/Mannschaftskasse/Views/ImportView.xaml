@@ -44,6 +44,36 @@
             </StackPanel>
         </Border>
 
+        <!-- Datenverwaltung -->
+        <Border DockPanel.Dock="Top" Style="{StaticResource StatCardStyle}" Margin="0,0,0,20"
+                MaxWidth="600" HorizontalAlignment="Left"
+                BorderBrush="#FC8181" Background="#FFF5F5">
+            <StackPanel>
+                <TextBlock Text="Datenverwaltung" Style="{StaticResource SectionHeaderStyle}"
+                           Foreground="#C53030" />
+                <TextBlock Text="Achtung: Diese Aktionen können nicht rückgängig gemacht werden."
+                           Foreground="#C53030" FontSize="12" Margin="0,0,0,12" />
+                <WrapPanel Orientation="Horizontal">
+                    <Button Content="Beiträge löschen"
+                            Command="{Binding ResetDuesCommand}"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Margin="0,0,8,8" />
+                    <Button Content="Strafen löschen"
+                            Command="{Binding ResetPunishmentsCommand}"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Margin="0,0,8,8" />
+                    <Button Content="Transaktionen löschen"
+                            Command="{Binding ResetTransactionsCommand}"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Margin="0,0,8,8" />
+                    <Button Content="⚠ Alles löschen"
+                            Command="{Binding ResetAllCommand}"
+                            Style="{StaticResource DangerButtonStyle}"
+                            Margin="0,0,0,8" />
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+
         <!-- Import-Historie -->
         <TextBlock Text="Import-Historie" Style="{StaticResource SectionHeaderStyle}"
                    DockPanel.Dock="Top" />

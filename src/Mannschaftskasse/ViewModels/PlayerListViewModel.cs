@@ -16,6 +16,7 @@ public sealed partial class PlayerListViewModel : ObservableObject
     [ObservableProperty] private string _playerCountText = string.Empty;
 
     public ObservableCollection<PlayerSummary> Players { get; } = [];
+    public ObservableCollection<PlayerSummary> InactivePlayers { get; } = [];
 
     public PlayerListViewModel(IPlayerService playerService)
     {
@@ -46,16 +47,21 @@ public sealed partial class PlayerListViewModel : ObservableObject
 
     private void ApplyFilter(string filter)
     {
+        var activePlayers = _allPlayers.Where(p => p.IsActive).ToList();
         var filtered = string.IsNullOrWhiteSpace(filter)
-            ? _allPlayers
-            : _allPlayers.Where(p => p.Name.Contains(filter, StringComparison.OrdinalIgnoreCase)).ToList();
+            ? activePlayers
+            : activePlayers.Where(p => p.Name.Contains(filter, StringComparison.OrdinalIgnoreCase)).ToList();
 
         Players.Clear();
         foreach (var p in filtered)
             Players.Add(p);
 
-        PlayerCountText = _allPlayers.Count == filtered.Count
-            ? $"{_allPlayers.Count} Spieler"
-            : $"{filtered.Count} / {_allPlayers.Count} Spieler";
+        InactivePlayers.Clear();
+        foreach (var p in _allPlayers.Where(p => !p.IsActive))
+            InactivePlayers.Add(p);
+
+        PlayerCountText = activePlayers.Count == filtered.Count
+            ? $"{activePlayers.Count} Spieler"
+            : $"{filtered.Count} / {activePlayers.Count} Spieler";
     }
 }

@@ -6,6 +6,7 @@ using Mannschaftskasse.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Win32;
 using System.Collections.ObjectModel;
+using System.Windows;
 
 namespace Mannschaftskasse.ViewModels;
 
@@ -108,5 +109,49 @@ public sealed partial class ImportViewModel : ObservableObject
         ImportHistory.Clear();
         foreach (var log in logs)
             ImportHistory.Add(log);
+    }
+
+    [RelayCommand]
+    private async Task ResetDuesAsync()
+    {
+        if (MessageBox.Show("Alle Beiträge unwiderruflich löschen?", "Beiträge löschen",
+                MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        await _db.Dues.ExecuteDeleteAsync().ConfigureAwait(true);
+        StatusMessage = "Beiträge gelöscht.";
+        await LoadHistoryAsync().ConfigureAwait(true);
+    }
+
+    [RelayCommand]
+    private async Task ResetPunishmentsAsync()
+    {
+        if (MessageBox.Show("Alle Strafen unwiderruflich löschen?", "Strafen löschen",
+                MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        await _db.Punishments.ExecuteDeleteAsync().ConfigureAwait(true);
+        StatusMessage = "Strafen gelöscht.";
+        await LoadHistoryAsync().ConfigureAwait(true);
+    }
+
+    [RelayCommand]
+    private async Task ResetTransactionsAsync()
+    {
+        if (MessageBox.Show("Alle Transaktionen unwiderruflich löschen?", "Transaktionen löschen",
+                MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        await _db.Transactions.ExecuteDeleteAsync().ConfigureAwait(true);
+        StatusMessage = "Transaktionen gelöscht.";
+        await LoadHistoryAsync().ConfigureAwait(true);
+    }
+
+    [RelayCommand]
+    private async Task ResetAllAsync()
+    {
+        if (MessageBox.Show("Alle Daten (Spieler, Beiträge, Strafen, Transaktionen, Import-Historie) unwiderruflich löschen?",
+                "Komplette Datenbank löschen", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        await _db.Dues.ExecuteDeleteAsync().ConfigureAwait(true);
+        await _db.Punishments.ExecuteDeleteAsync().ConfigureAwait(true);
+        await _db.Transactions.ExecuteDeleteAsync().ConfigureAwait(true);
+        await _db.ImportLogs.ExecuteDeleteAsync().ConfigureAwait(true);
+        await _db.Players.ExecuteDeleteAsync().ConfigureAwait(true);
+        StatusMessage = "Alle Daten gelöscht.";
+        await LoadHistoryAsync().ConfigureAwait(true);
     }
 }
