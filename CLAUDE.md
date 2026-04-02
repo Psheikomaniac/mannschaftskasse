@@ -176,6 +176,11 @@ WPF-Desktop-Anwendung (.NET 8) zur Finanzverwaltung einer Handball-Mannschaftska
 - **Lösung**: Placeholder-Effekte in WPF über einen separaten `TextBlock` mit `IsHitTestVisible="False"` dahinter realisieren, oder einfach weglassen für den POC
 - **Gilt für**: Alle TextBox-Styles mit Placeholder-Emulation in WPF
 
+### CommunityToolkit.Mvvm: RelayCommand mit CanExecute aktualisiert sich nicht automatisch
+- **Problem**: `[RelayCommand(CanExecute = nameof(MyBoolProperty))]` aktiviert/deaktiviert den Button NICHT automatisch, wenn sich `MyBoolProperty` ändert — obwohl die Property mit `[ObservableProperty]` deklariert ist. Der Source Generator registriert keine automatische Verbindung zwischen Property-Änderung und `CanExecuteChanged`.
+- **Lösung**: Explizit `partial void OnMyBoolPropertyChanged(bool value) => MyCommand.NotifyCanExecuteChanged();` hinzufügen. Außerdem redundante `IsEnabled="{Binding MyBoolProperty}"` Bindings im XAML entfernen — das Command-System verwaltet den Enabled-Status selbst.
+- **Gilt für**: Jeden `[RelayCommand]` der eine bool-Property als `CanExecute` verwendet
+
 ---
 
 ## Build und Run

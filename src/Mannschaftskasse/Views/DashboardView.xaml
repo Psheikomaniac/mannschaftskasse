@@ -101,7 +101,7 @@
             <!-- Top-Schuldner -->
             <TextBlock Text="Top 10 – Offene Beträge" Style="{StaticResource SectionHeaderStyle}" />
             <DataGrid ItemsSource="{Binding TopDebtors}" Style="{StaticResource AppDataGridStyle}"
-                      MaxHeight="320">
+                      MaxHeight="420" MouseDoubleClick="DataGrid_MouseDoubleClick">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*" />
                     <DataGridTextColumn Header="Beiträge offen"

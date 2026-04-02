@@ -26,7 +26,7 @@ public partial class App : Application
         var mainWindow = Services.GetRequiredService<MainWindow>();
         mainWindow.Show();
 
-        var mainVm = Services.GetRequiredService<MainViewModel>();
+        var mainVm = (MainViewModel)mainWindow.DataContext;
         await mainVm.InitializeAsync().ConfigureAwait(true);
     }
 
