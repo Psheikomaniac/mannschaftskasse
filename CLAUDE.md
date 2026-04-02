@@ -119,6 +119,40 @@ WPF-Desktop-Anwendung (.NET 8) zur Finanzverwaltung einer Handball-Mannschaftska
 
 ---
 
+## Bekannte Fehler und Lösungen
+
+### .NET-Version: .NET 10 (nicht .NET 8)
+- **Problem**: Im PRD/FAHRPLAN steht net8.0, installiert ist aber .NET 10.0.201
+- **Lösung**: Target-Framework auf `net10.0-windows` anpassen. `dotnet new wpf` akzeptiert nur `--framework net10.0` (ohne -windows), das .csproj korrigiert das automatisch auf `net10.0-windows7.0`
+- **Gilt für**: `.csproj`, alle Dokumentation die das Framework nennt
+
+### .slnx statt .sln (Solution-Format)
+- **Problem**: `dotnet new sln` erstellt in .NET 10 eine `.slnx`-Datei (neues Format), nicht `.sln`
+- **Lösung**: `dotnet sln Mannschaftskasse.slnx add ...` verwenden
+- **Gilt für**: Alle `dotnet sln`-Befehle in diesem Projekt
+
+### EF Core Design-Time: IDesignTimeDbContextFactory erforderlich
+- **Problem**: `dotnet ef migrations add` schlägt fehl mit "Unable to resolve service for DbContextOptions", wenn der DbContext nur per Constructor Injection konfiguriert ist
+- **Lösung**: `AppDbContextFactory : IDesignTimeDbContextFactory<AppDbContext>` in `Data/` anlegen, die den Context mit hartkodierter Verbindungszeichenfolge erstellt. Diese Factory wird nur von EF Tools verwendet, nicht zur Laufzeit
+- **Gilt für**: Jedes Mal, wenn neue Migrations erstellt werden sollen
+
+### dotnet-ef nicht im PATH nach Installation
+- **Problem**: `dotnet ef` nicht gefunden, obwohl `dotnet tool install --global dotnet-ef` erfolgreich war
+- **Lösung**: Vollständigen Pfad verwenden: `%USERPROFILE%\.dotnet\tools\dotnet-ef.exe migrations add ...`
+- **Gilt für**: Alle `dotnet-ef`-Aufrufe in diesem Projekt
+
+### .gitignore: case-insensitive auf Windows (data/ trifft auch Data/)
+- **Problem**: `.gitignore`-Eintrag `data/` (Kleinschreibung) trifft auf Windows (case-insensitive Filesystem) auch den Quellcode-Ordner `src/.../Data/`, was dessen Staging verhindert
+- **Lösung**: Absolute Root-Referenz verwenden: `/data/` statt `data/` — das Slash-Prefix verankert das Pattern am Repository-Root
+- **Gilt für**: Alle gitignore-Einträge die Ordner im Root ausschließen sollen, aber nicht gleichnamige Unterordner
+
+### git commit mit Leerzeichen in Commit-Message (Windows cmd.exe)
+- **Problem**: `cmd.exe /c "git commit -m \"Nachricht mit Leerzeichen\""` — cmd.exe trennt die Message an Leerzeichen auf und interpretiert Wörter als weitere Parameter
+- **Lösung**: Commit-Message in eine temporäre Datei schreiben und `git commit -F .commitmsg` verwenden, danach die Datei löschen
+- **Gilt für**: Alle git-Operationen die aus WSL via cmd.exe ausgeführt werden
+
+---
+
 ## Build und Run
 
 ```bash
