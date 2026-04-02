@@ -1,4 +1,5 @@
 using Mannschaftskasse.Data;
+using Mannschaftskasse.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using System.Windows;
@@ -28,6 +29,7 @@ public partial class App : Application
         services.AddDbContext<AppDbContext>(options =>
             options.UseSqlite("Data Source=mannschaftskasse.db"));
 
+        services.AddTransient<ICsvImportService, CsvImportService>();
         services.AddTransient<MainWindow>();
     }
 }
