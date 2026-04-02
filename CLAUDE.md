@@ -146,6 +146,21 @@ WPF-Desktop-Anwendung (.NET 8) zur Finanzverwaltung einer Handball-Mannschaftska
 - **Lösung**: Absolute Root-Referenz verwenden: `/data/` statt `data/` — das Slash-Prefix verankert das Pattern am Repository-Root
 - **Gilt für**: Alle gitignore-Einträge die Ordner im Root ausschließen sollen, aber nicht gleichnamige Unterordner
 
+### WPF-Prozess sperrt Executable beim Build (MSB3026/MSB3027)
+- **Problem**: `dotnet build` schlägt fehl mit "Die Datei wird durch Mannschaftskasse (XXXXX) gesperrt", wenn noch eine alte App-Instanz läuft
+- **Lösung**: Prozess-PID aus dem Fehlertext ablesen und `taskkill /F /PID <pid> /T` ausführen. Danach erst neu bauen. `taskkill /F /IM Mannschaftskasse.exe` funktioniert nicht immer — PID ist zuverlässiger
+- **Gilt für**: Jedes Mal, wenn eine WPF-App von `dotnet run` oder direkt gestartet wurde und der Build danach fehlschlägt
+
+### WPF-App direkt aus WSL starten: DB-Pfad und Output unzuverlässig
+- **Problem**: `cmd.exe /c "start ..."` aus WSL startet die App mit unbekanntem CWD, die SQLite-DB landet an unerwarteter Stelle. `System.Diagnostics.Debug.WriteLine` ist nicht sichtbar. Testen des Imports über die WPF-App ist sehr umständlich
+- **Lösung**: Stattdessen ein eigenständiges Konsolen-Testprojekt unter `tests/` anlegen (net10.0-windows wegen Projekt-Referenz auf WPF-Projekt), das die Service-Klassen direkt instanziiert. Ausgabe geht auf stdout und ist sofort sichtbar
+- **Gilt für**: Jede Integration/Smoke-Tests in diesem Projekt. Das Testprojekt unter `tests/Mannschaftskasse.ImportTest` kann wiederverwendet werden
+
+### SQLite auf WSL /mnt/c: disk I/O error bei Python-Zugriff
+- **Problem**: Python's `sqlite3` schlägt mit "disk I/O error" fehl, wenn die DB-Datei auf `/mnt/c/` liegt (NTFS via 9p-Mount)
+- **Lösung**: DB zuerst nach `/tmp/` kopieren: `cp /mnt/c/.../*.db /tmp/test.db` und dann dort öffnen. Oder DB auf WSL-Dateisystem (z.B. `~/`) ablegen
+- **Gilt für**: Alle direkten SQLite-Zugriffe aus Linux/WSL auf Windows-Dateisystempfade
+
 ### git commit mit Leerzeichen in Commit-Message (Windows cmd.exe)
 - **Problem**: `cmd.exe /c "git commit -m \"Nachricht mit Leerzeichen\""` — cmd.exe trennt die Message an Leerzeichen auf und interpretiert Wörter als weitere Parameter
 - **Lösung**: Commit-Message in eine temporäre Datei schreiben und `git commit -F .commitmsg` verwenden, danach die Datei löschen
