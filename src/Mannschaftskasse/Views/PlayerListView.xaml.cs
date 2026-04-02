@@ -32,6 +32,13 @@ public partial class PlayerListView : UserControl
         }
     }
 
+    private void InactiveDataGrid_PreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is not DataGrid grid) return;
+        var row = FindVisualParent<DataGridRow>(e.OriginalSource as DependencyObject);
+        if (row is not null) row.IsSelected = true;
+    }
+
     private void DataGrid_PreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e)
     {
         if (sender is not DataGrid grid) return;

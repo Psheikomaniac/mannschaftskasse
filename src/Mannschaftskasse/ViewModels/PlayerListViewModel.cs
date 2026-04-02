@@ -73,4 +73,12 @@ public sealed partial class PlayerListViewModel : ObservableObject
         await _playerService.SetActiveAsync(player.PlayerId, false).ConfigureAwait(true);
         await LoadAsync().ConfigureAwait(true);
     }
+
+    [RelayCommand]
+    private async Task SetActiveAsync(PlayerSummary? player)
+    {
+        if (player is null) return;
+        await _playerService.SetActiveAsync(player.PlayerId, true).ConfigureAwait(true);
+        await LoadAsync().ConfigureAwait(true);
+    }
 }
