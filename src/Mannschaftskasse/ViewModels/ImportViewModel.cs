@@ -6,6 +6,8 @@ using Mannschaftskasse.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Win32;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.IO;
 using System.Windows;
 
 namespace Mannschaftskasse.ViewModels;
@@ -20,11 +22,15 @@ public sealed partial class ImportViewModel : ObservableObject
     [ObservableProperty] private string _statusMessage = string.Empty;
     [ObservableProperty] private bool _isImporting;
     [ObservableProperty] private bool _canImport;
+    [ObservableProperty] private bool _hasErrors;
 
-    // Wenn CanImport sich ändert muss das Command seine CanExecute-Auswertung neu anstoßen
     partial void OnCanImportChanged(bool value) => ImportCommand.NotifyCanExecuteChanged();
 
     public ObservableCollection<ImportLog> ImportHistory { get; } = [];
+    public ObservableCollection<ImportError> ImportErrors { get; } = [];
+
+    /// <summary>Wird nach erfolgreichem Import aufgerufen (z.B. zum Aktualisieren der Statusbar).</summary>
+    public Func<Task>? ImportSucceededCallback { get; set; }
 
     public ImportViewModel(ICsvImportService importService, AppDbContext db)
     {
@@ -46,6 +52,8 @@ public sealed partial class ImportViewModel : ObservableObject
 
         SelectedFilePath = dialog.FileName;
         StatusMessage = string.Empty;
+        ImportErrors.Clear();
+        HasErrors = false;
 
         try
         {
@@ -74,6 +82,8 @@ public sealed partial class ImportViewModel : ObservableObject
         IsImporting = true;
         CanImport = false;
         StatusMessage = "Import läuft...";
+        ImportErrors.Clear();
+        HasErrors = false;
 
         try
         {
@@ -84,7 +94,17 @@ public sealed partial class ImportViewModel : ObservableObject
                             (result.PlayersCreated > 0 ? $" {result.PlayersCreated} neue Spieler angelegt." : string.Empty) +
                             (result.RecordsSkipped > 0 ? $" {result.RecordsSkipped} übersprungen." : string.Empty);
 
+            if (result.Errors.Count > 0)
+            {
+                foreach (var error in result.Errors)
+                    ImportErrors.Add(error);
+                HasErrors = true;
+            }
+
             await LoadHistoryAsync().ConfigureAwait(true);
+
+            if (ImportSucceededCallback is not null)
+                await ImportSucceededCallback().ConfigureAwait(true);
         }
         catch (Exception ex)
         {
@@ -153,5 +173,43 @@ public sealed partial class ImportViewModel : ObservableObject
         await _db.Players.ExecuteDeleteAsync().ConfigureAwait(true);
         StatusMessage = "Alle Daten gelöscht.";
         await LoadHistoryAsync().ConfigureAwait(true);
+    }
+
+    [RelayCommand]
+    private async Task BackupAsync()
+    {
+        var dialog = new SaveFileDialog
+        {
+            Filter = "SQLite (*.db)|*.db",
+            FileName = $"mannschaftskasse_backup_{DateTime.Now:yyyyMMdd_HHmm}.db"
+        };
+        if (dialog.ShowDialog() != true) return;
+        var escapedPath = dialog.FileName.Replace("'", "''");
+#pragma warning disable EF1002 // path from file dialog, apostrophes escaped
+        await _db.Database.ExecuteSqlRawAsync($"VACUUM INTO '{escapedPath}'").ConfigureAwait(true);
+#pragma warning restore EF1002
+        StatusMessage = $"Backup gespeichert: {dialog.FileName}";
+    }
+
+    [RelayCommand]
+    private async Task RestoreAsync()
+    {
+        var dialog = new OpenFileDialog
+        {
+            Filter = "SQLite (*.db)|*.db",
+            Title = "Backup-Datei auswählen"
+        };
+        if (dialog.ShowDialog() != true) return;
+        if (MessageBox.Show("Datenbank durch Backup ersetzen und App neu starten?", "Backup wiederherstellen",
+                MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+
+        var dbPath = Path.GetFullPath("mannschaftskasse.db");
+        File.Copy(dialog.FileName, dbPath, overwrite: true);
+
+        var processPath = Environment.ProcessPath;
+        if (processPath is not null)
+            Process.Start(new ProcessStartInfo(processPath) { UseShellExecute = true });
+        Application.Current.Shutdown();
+        await Task.CompletedTask.ConfigureAwait(true);
     }
 }

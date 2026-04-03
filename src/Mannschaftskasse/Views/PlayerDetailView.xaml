@@ -14,14 +14,16 @@
     </UserControl.Resources>
 
     <DockPanel>
-        <!-- Header mit Zurück-Button -->
+        <!-- Header mit Zurück-Button und Aktions-Buttons -->
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
             <Button Content="← Zurück" Style="{StaticResource BackButtonStyle}"
                     DockPanel.Dock="Left" Click="BackButton_Click"
                     VerticalAlignment="Center" Margin="0,0,16,0" />
+
+            <!-- Rechte Buttons (DockPanel.Dock="Right" in umgekehrter Reihenfolge) -->
             <Button Command="{Binding ToggleActiveCommand}"
                     Style="{StaticResource PrimaryButtonStyle}"
-                    DockPanel.Dock="Right" VerticalAlignment="Center">
+                    DockPanel.Dock="Right" VerticalAlignment="Center" Margin="8,0,0,0">
                 <Button.Content>
                     <TextBlock>
                         <TextBlock.Style>
@@ -37,6 +39,20 @@
                     </TextBlock>
                 </Button.Content>
             </Button>
+            <Button Content="＋ Zahlung"
+                    Command="{Binding AddDirectPaymentCommand}"
+                    Style="{StaticResource PrimaryButtonStyle}"
+                    DockPanel.Dock="Right" VerticalAlignment="Center" Margin="8,0,0,0" />
+            <Button Content="＋ Strafe"
+                    Command="{Binding AddPunishmentCommand}"
+                    Style="{StaticResource PrimaryButtonStyle}"
+                    DockPanel.Dock="Right" VerticalAlignment="Center" Margin="8,0,0,0" />
+            <Button Content="Rechnung kopieren"
+                    Command="{Binding CopyInvoiceCommand}"
+                    Visibility="{Binding InvoiceButtonVisibility}"
+                    Style="{StaticResource PrimaryButtonStyle}"
+                    DockPanel.Dock="Right" VerticalAlignment="Center" Margin="8,0,0,0" />
+
             <TextBlock Text="{Binding PlayerName}" Style="{StaticResource PageTitleStyle}"
                        VerticalAlignment="Center" Margin="0,0,0,0" />
         </DockPanel>
@@ -66,6 +82,59 @@
                 </StackPanel>
             </Border>
         </UniformGrid>
+
+        <!-- Notizen + Erinnerung nebeneinander -->
+        <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="Auto" MinWidth="240" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Notizen -->
+            <Border Grid.Column="0" Style="{StaticResource StatCardStyle}">
+                <StackPanel>
+                    <TextBlock Text="NOTIZEN" Style="{StaticResource StatLabelStyle}" />
+                    <TextBox Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}"
+                             AcceptsReturn="True" TextWrapping="Wrap" MinHeight="80"
+                             Margin="0,6,0,8" Padding="8"
+                             BorderBrush="#CBD5E0" BorderThickness="1" />
+                    <Button Content="Speichern" Command="{Binding SaveNotesCommand}"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            HorizontalAlignment="Left" />
+                </StackPanel>
+            </Border>
+
+            <!-- Erinnerung (B1) -->
+            <Border Grid.Column="2" Style="{StaticResource StatCardStyle}">
+                <StackPanel>
+                    <TextBlock Text="LETZTE ERINNERUNG" Style="{StaticResource StatLabelStyle}" />
+                    <TextBlock Text="{Binding LastReminderText}"
+                               FontSize="13" Foreground="#2D3748" Margin="0,0,0,12"
+                               TextWrapping="Wrap" />
+                    <TextBlock Text="Erinnerung vermerken:"
+                               FontSize="11" FontWeight="SemiBold" Foreground="#718096" Margin="0,0,0,6" />
+                    <WrapPanel Orientation="Horizontal">
+                        <Button Content="WhatsApp"
+                                Command="{Binding SaveReminderCommand}" CommandParameter="WhatsApp"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Padding="10,6" FontSize="11" Margin="0,0,6,4" />
+                        <Button Content="E-Mail"
+                                Command="{Binding SaveReminderCommand}" CommandParameter="E-Mail"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Padding="10,6" FontSize="11" Margin="0,0,6,4" />
+                        <Button Content="Telefon"
+                                Command="{Binding SaveReminderCommand}" CommandParameter="Telefon"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Padding="10,6" FontSize="11" Margin="0,0,6,4" />
+                        <Button Content="Persönlich"
+                                Command="{Binding SaveReminderCommand}" CommandParameter="Persönlich"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Padding="10,6" FontSize="11" Margin="0,0,0,4" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
 
         <!-- Alle offenen als bezahlt markieren -->
         <Button DockPanel.Dock="Top" Content="Alle offenen als bezahlt markieren"

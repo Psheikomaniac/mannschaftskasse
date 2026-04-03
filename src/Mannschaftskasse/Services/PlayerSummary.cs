@@ -11,6 +11,8 @@ public sealed class PlayerSummary
     public int PaidPunishmentsCent { get; init; }
     public int OpenCreditCent { get; init; }
     public bool IsActive { get; init; }
+    public DateTime? LastReminderDate { get; init; }
     public int TotalOpenCent => OpenDuesCent + OpenPunishmentsCent;
     public int TotalPaidCent => PaidDuesCent + PaidPunishmentsCent;
+    public bool NeedsReminder => TotalOpenCent > 0 && (LastReminderDate == null || (DateTime.Today - LastReminderDate.Value).TotalDays > 14);
 }

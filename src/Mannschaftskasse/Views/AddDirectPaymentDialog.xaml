@@ -1,0 +1,73 @@
+<Window x:Class="Mannschaftskasse.Views.AddDirectPaymentDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Zahlung erfassen"
+        Width="360" SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="#F7FAFC">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Betrag -->
+        <TextBlock Grid.Row="0" Text="Betrag (€) *"
+                   FontSize="11" FontWeight="SemiBold" Foreground="#718096" Margin="0,0,0,4" />
+        <TextBox Grid.Row="1" x:Name="AmountTextBox"
+                 FontSize="13" Padding="8,6" Margin="0,0,0,14"
+                 Text="0,00"
+                 BorderBrush="#CBD5E0" BorderThickness="1" />
+
+        <!-- Datum -->
+        <TextBlock Grid.Row="2" Text="Datum *"
+                   FontSize="11" FontWeight="SemiBold" Foreground="#718096" Margin="0,0,0,4" />
+        <DatePicker Grid.Row="3" x:Name="DatePickerControl"
+                    FontSize="13" Margin="0,0,0,14"
+                    SelectedDateFormat="Short" />
+
+        <!-- Betreff -->
+        <TextBlock Grid.Row="4" Text="Betreff"
+                   FontSize="11" FontWeight="SemiBold" Foreground="#718096" Margin="0,0,0,4" />
+        <TextBox Grid.Row="5" x:Name="SubjectTextBox"
+                 FontSize="13" Padding="8,6" Margin="0,0,0,20"
+                 Text="Direktzahlung"
+                 BorderBrush="#CBD5E0" BorderThickness="1" />
+
+        <!-- Buttons -->
+        <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Speichern" Click="SaveButton_Click"
+                    Background="#4A90D9" Foreground="White"
+                    BorderThickness="0" Padding="16,8" FontSize="13" FontWeight="SemiBold"
+                    Cursor="Hand" Margin="0,0,8,0">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+            <Button Content="Abbrechen" Click="CancelButton_Click"
+                    Background="#A0AEC0" Foreground="White"
+                    BorderThickness="0" Padding="16,8" FontSize="13" FontWeight="SemiBold"
+                    Cursor="Hand">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+        </StackPanel>
+    </Grid>
+</Window>

@@ -20,6 +20,9 @@
         <DockPanel Grid.Row="0" Margin="0,0,0,12">
             <TextBlock Text="Spieler" Style="{StaticResource PageTitleStyle}"
                        VerticalAlignment="Center" Margin="0,0,0,0" DockPanel.Dock="Left" />
+            <Button Content="Export CSV" Command="{Binding ExportOpenItemsCommand}"
+                    Style="{StaticResource PrimaryButtonStyle}"
+                    DockPanel.Dock="Right" VerticalAlignment="Center" Margin="8,0,0,0" />
             <TextBlock Text="{Binding PlayerCountText}"
                        Foreground="{StaticResource TextSecondary}" FontSize="13"
                        VerticalAlignment="Center" HorizontalAlignment="Right"

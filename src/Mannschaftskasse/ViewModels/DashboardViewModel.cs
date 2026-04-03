@@ -8,6 +8,7 @@ namespace Mannschaftskasse.ViewModels;
 public sealed partial class DashboardViewModel : ObservableObject
 {
     private readonly IDashboardService _dashboardService;
+    private string? _currentSeason;
 
     [ObservableProperty] private int _totalOpenCent;
     [ObservableProperty] private int _totalPaidCent;
@@ -32,11 +33,17 @@ public sealed partial class DashboardViewModel : ObservableObject
     [RelayCommand]
     public async Task LoadAsync()
     {
+        await LoadWithSeasonAsync(_currentSeason).ConfigureAwait(true);
+    }
+
+    public async Task LoadWithSeasonAsync(string? season)
+    {
+        _currentSeason = season;
         IsLoading = true;
         ErrorMessage = string.Empty;
         try
         {
-            var stats = await _dashboardService.GetStatsAsync().ConfigureAwait(true);
+            var stats = await _dashboardService.GetStatsAsync(season).ConfigureAwait(true);
             TotalOpenCent = stats.TotalOpenCent;
             TotalPaidCent = stats.TotalPaidCent;
             TotalExemptCent = stats.TotalExemptCent;

@@ -5,5 +5,6 @@ public enum TransactionType
     Due,
     Punishment,
     Reversal,
-    Other
+    Other,
+    DirectPayment
 }

@@ -109,3 +109,29 @@ Dieser Fahrplan beschreibt die schrittweise Implementierung des Mannschaftskasse
 | M3 | Phase 3 | Alle Berechnungen und Aggregationen korrekt |
 | M4 | Phase 4 | UI vollständig, alle Views navigierbar |
 | M5 | Phase 5 | POC ist einsatzbereit |
+| M6 | Phase 6 (geplant) | Direkte Dateneingabe, Erinnerungen, UX-Komfort |
+
+---
+
+## Phase 6: Erweiterungen Phase 2
+
+**Ziel**: Direkte Dateneingabe, Erinnerungsfunktionen, UX-Komfort.
+Details in `docs/PRD_Erweiterungen.md`.
+
+| Schritt | Beschreibung | Abhängigkeit | Artefakte |
+|---------|-------------|--------------|-----------|
+| 6.1 | D3: DatePickerDialog erstellen | - | `Views/DatePickerDialog.xaml(.cs)` |
+| 6.2 | D3: MarkAsPaid-Commands auf Datepicker umstellen | 6.1 | `PlayerDetailViewModel.cs`, `PlayerService.cs` |
+| 6.3 | A1: AddPunishmentDialog erstellen | 6.1 | `Views/AddPunishmentDialog.xaml(.cs)` |
+| 6.4 | A1: AddPunishment-Command + Service-Methode | 6.3 | `IPlayerService.cs`, `PlayerService.cs`, `PlayerDetailViewModel.cs` |
+| 6.5 | B1: Migration AddPlayerReminder | - | `Migrations/` |
+| 6.6 | B1: Erinnerungs-Panel + SaveReminder-Command | 6.5 | `PlayerDetailView.xaml`, `PlayerDetailViewModel.cs` |
+| 6.7 | E3: Statusbar in MainWindow | - | `MainWindow.xaml`, `MainViewModel.cs` |
+| 6.8 | D2: ImportError-DTO + Fehlerprotokoll in ImportView | - | `Services/ImportResult.cs`, `CsvImportService.cs`, `ImportView.xaml` |
+| 6.9 | B2: Einzelrechnung in Zwischenablage | - | `PlayerDetailViewModel.cs` |
+| 6.10 | A2: Migration AddDirectPayment + TransactionType-Enum | - | `Models/TransactionType.cs`, `Migrations/` |
+| 6.11 | A2: AddDirectPaymentDialog + Command + Re-Import-Schutz | 6.1, 6.10 | `Views/AddDirectPaymentDialog.xaml(.cs)`, `CsvImportService.cs` |
+| 6.12 | E1: Schnellsuche in Sidebar | - | `MainWindow.xaml`, `MainViewModel.cs` |
+| 6.13 | C1: Saisonfilter + Service-Parameter | - | `MainViewModel.cs`, `DashboardService.cs`, `PlayerService.cs` |
+
+**Abnahmekriterium**: Alle 9 Features aus `PRD_Erweiterungen.md` funktionieren laut Akzeptanzkriterien.

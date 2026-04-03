@@ -30,54 +30,147 @@
             <DataTemplate DataType="{x:Type vm:ImportViewModel}">
                 <views:ImportView />
             </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:PunishmentStatsViewModel}">
+                <views:PunishmentStatsView />
+            </DataTemplate>
         </ResourceDictionary>
     </Window.Resources>
 
     <Grid>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="210" />
-            <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
 
-        <!-- Sidebar -->
-        <Border Grid.Column="0" Background="{StaticResource SidebarBg}">
-            <DockPanel>
-                <!-- App-Titel -->
-                <Border DockPanel.Dock="Top" Padding="20,24,20,20"
-                        BorderBrush="#3D4E63" BorderThickness="0,0,0,1">
-                    <StackPanel>
-                        <TextBlock Text="Mannschafts-" Foreground="White"
-                                   FontSize="16" FontWeight="Bold" />
-                        <TextBlock Text="kasse" Foreground="White"
-                                   FontSize="16" FontWeight="Bold" />
-                        <TextBlock Text="HSG WBW Herren 2"
-                                   Foreground="#A0AEC0" FontSize="11"
-                                   Margin="0,4,0,0" />
+        <!-- Haupt-Bereich (Sidebar + Content) -->
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="210" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Sidebar -->
+            <Border Grid.Column="0" Background="{StaticResource SidebarBg}">
+                <DockPanel>
+                    <!-- App-Titel -->
+                    <Border DockPanel.Dock="Top" Padding="20,24,20,20"
+                            BorderBrush="#3D4E63" BorderThickness="0,0,0,1">
+                        <StackPanel>
+                            <TextBlock Text="Mannschafts-" Foreground="White"
+                                       FontSize="16" FontWeight="Bold" />
+                            <TextBlock Text="kasse" Foreground="White"
+                                       FontSize="16" FontWeight="Bold" />
+                            <TextBlock Text="HSG WBW Herren 2"
+                                       Foreground="#A0AEC0" FontSize="11"
+                                       Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Navigation -->
+                    <StackPanel DockPanel.Dock="Top" Margin="0,12,0,0">
+                        <Button x:Name="DashboardButton"
+                                Content="📊  Dashboard"
+                                Command="{Binding NavigateToDashboardCommand}"
+                                Style="{StaticResource NavButtonStyle}" />
+                        <Button x:Name="PlayersButton"
+                                Content="👥  Spieler"
+                                Command="{Binding NavigateToPlayersCommand}"
+                                Style="{StaticResource NavButtonStyle}" />
+                        <Button x:Name="ImportButton"
+                                Content="📥  Import"
+                                Command="{Binding NavigateToImportCommand}"
+                                Style="{StaticResource NavButtonStyle}" />
+                        <Button x:Name="PunishmentStatsButton"
+                                Content="⚡  Strafen"
+                                Command="{Binding NavigateToPunishmentStatsCommand}"
+                                Style="{StaticResource NavButtonStyle}" />
                     </StackPanel>
-                </Border>
 
-                <!-- Navigation -->
-                <StackPanel DockPanel.Dock="Top" Margin="0,12,0,0">
-                    <Button x:Name="DashboardButton"
-                            Content="📊  Dashboard"
-                            Command="{Binding NavigateToDashboardCommand}"
-                            Style="{StaticResource NavButtonStyle}" />
-                    <Button x:Name="PlayersButton"
-                            Content="👥  Spieler"
-                            Command="{Binding NavigateToPlayersCommand}"
-                            Style="{StaticResource NavButtonStyle}" />
-                    <Button x:Name="ImportButton"
-                            Content="📥  Import"
-                            Command="{Binding NavigateToImportCommand}"
-                            Style="{StaticResource NavButtonStyle}" />
-                </StackPanel>
-            </DockPanel>
-        </Border>
+                    <!-- Saisonfilter (C1) -->
+                    <StackPanel DockPanel.Dock="Top" Margin="14,16,14,0">
+                        <TextBlock Text="SAISON" Foreground="#A0AEC0" FontSize="10"
+                                   FontWeight="SemiBold" Margin="0,0,0,4" />
+                        <ComboBox ItemsSource="{Binding Seasons}"
+                                  SelectedItem="{Binding SelectedSeason, Mode=TwoWay}"
+                                  FontSize="12" Padding="8,5"
+                                  Background="#3D4E63" Foreground="White"
+                                  BorderBrush="#4A5568" />
+                    </StackPanel>
 
-        <!-- Content -->
-        <Grid Grid.Column="1" Background="{StaticResource ContentBg}">
-            <ContentControl Content="{Binding CurrentView}"
-                            Margin="28,24,28,24" />
+                    <!-- Schnellsuche (E1) -->
+                    <StackPanel DockPanel.Dock="Top" Margin="14,12,14,0">
+                        <TextBlock Text="SPIELER SUCHEN" Foreground="#A0AEC0" FontSize="10"
+                                   FontWeight="SemiBold" Margin="0,0,0,4" />
+                        <Grid>
+                            <TextBox x:Name="QuickSearchBox"
+                                     Text="{Binding QuickSearchText, UpdateSourceTrigger=PropertyChanged}"
+                                     FontSize="12" Padding="8,6"
+                                     Background="#3D4E63" Foreground="White"
+                                     CaretBrush="White"
+                                     BorderBrush="#4A5568" BorderThickness="1" />
+                            <Popup IsOpen="{Binding QuickSearchPopupOpen}"
+                                   PlacementTarget="{Binding ElementName=QuickSearchBox}"
+                                   Placement="Bottom"
+                                   StaysOpen="True"
+                                   Width="{Binding ActualWidth, ElementName=QuickSearchBox}">
+                                <Border Background="White" BorderBrush="#CBD5E0" BorderThickness="1"
+                                        MaxHeight="240">
+                                    <ListBox ItemsSource="{Binding QuickSearchResults}"
+                                             Background="White"
+                                             BorderThickness="0"
+                                             FontSize="12">
+                                        <ListBox.ItemContainerStyle>
+                                            <Style TargetType="ListBoxItem">
+                                                <Setter Property="Padding" Value="0" />
+                                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                            </Style>
+                                        </ListBox.ItemContainerStyle>
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Content="{Binding Name}"
+                                                        Command="{Binding DataContext.QuickSearchSelectCommand,
+                                                                  RelativeSource={RelativeSource AncestorType=Window}}"
+                                                        CommandParameter="{Binding}"
+                                                        Background="Transparent"
+                                                        BorderThickness="0"
+                                                        HorizontalAlignment="Stretch"
+                                                        HorizontalContentAlignment="Left"
+                                                        Padding="8,6"
+                                                        Cursor="Hand" />
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Content -->
+            <Grid Grid.Column="1" Background="{StaticResource ContentBg}">
+                <ContentControl Content="{Binding CurrentView}"
+                                Margin="28,24,28,24" />
+            </Grid>
         </Grid>
+
+        <!-- Statusbar (E3) -->
+        <Border Grid.Row="1" Background="#2D3748" Padding="16,6">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Foreground="#A0AEC0" FontSize="11">
+                    <Run Text="Zuletzt importiert: " />
+                    <Run Text="{Binding StatusBarLastImport}" Foreground="White" />
+                </TextBlock>
+                <TextBlock Text=" | " Foreground="#4A5568" FontSize="11" Margin="12,0" />
+                <TextBlock Text="{Binding StatusBarPlayerCount}"
+                           Foreground="#A0AEC0" FontSize="11" />
+                <TextBlock Text=" | " Foreground="#4A5568" FontSize="11" Margin="12,0" />
+                <TextBlock Text="{Binding StatusBarOpenCount}"
+                           Foreground="#A0AEC0" FontSize="11" />
+                <TextBlock Text=" | " Foreground="#4A5568" FontSize="11" Margin="12,0" />
+                <TextBlock Text="{Binding StatusBarTotalOpen}"
+                           Foreground="#FC8181" FontSize="11" FontWeight="SemiBold" />
+            </StackPanel>
+        </Border>
     </Grid>
 </Window>

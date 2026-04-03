@@ -69,8 +69,9 @@ public sealed partial class CsvImportService(AppDbContext db) : ICsvImportServic
     {
         var records = ReadCsv<DueCsvRecord, DueCsvMap>(filePath);
         int imported = 0, skipped = 0, playersCreated = 0;
+        var errors = new List<ImportError>();
+        int lineNumber = 2; // 1-based, first data row is line 2
 
-        // Alle bestehenden Player und Dues vorladen für effizienten Lookup
         var playersByName = await db.Players
             .ToDictionaryAsync(p => p.Name, StringComparer.Ordinal)
             .ConfigureAwait(false);
@@ -82,61 +83,73 @@ public sealed partial class CsvImportService(AppDbContext db) : ICsvImportServic
         {
             if (string.IsNullOrWhiteSpace(record.Username) || string.IsNullOrWhiteSpace(record.DueName))
             {
+                errors.Add(new ImportError { LineNumber = lineNumber, RawValue = record.Username ?? string.Empty, Reason = "Spielername oder Beitragsname leer" });
                 skipped++;
+                lineNumber++;
                 continue;
             }
 
-            // Player finden oder anlegen
-            if (!playersByName.TryGetValue(record.Username, out var player))
+            try
             {
-                player = new Player { Name = record.Username, ExternalUserId = record.UserId };
-                db.Players.Add(player);
-                await db.SaveChangesAsync().ConfigureAwait(false);
-                playersByName[player.Name] = player;
-                playersCreated++;
-            }
-            else if (player.ExternalUserId is null && !string.IsNullOrWhiteSpace(record.UserId))
-            {
-                player.ExternalUserId = record.UserId;
-            }
-
-            var createdDate = ParseDate(record.DueCreated, "dd-MM-yyyy");
-            var paymentDate = ParseDateNullable(record.UserPaymentDate, "yyyy-MM-dd");
-            var paymentStatus = record.UserPaid switch
-            {
-                "STATUS_PAID" => PaymentStatus.Paid,
-                "STATUS_EXEMPT" => PaymentStatus.Exempt,
-                _ => PaymentStatus.Unpaid
-            };
-
-            if (existingDues.TryGetValue((player.Id, record.DueName), out var due))
-            {
-                due.AmountCent = ParseCent(record.DueAmount);
-                due.PaymentStatus = paymentStatus;
-                due.PaymentDate = paymentDate;
-                due.IsArchived = record.DueArchived.Equals("YES", StringComparison.OrdinalIgnoreCase);
-                due.CreatedDate = createdDate;
-            }
-            else
-            {
-                var newDue = new Due
+                if (!playersByName.TryGetValue(record.Username, out var player))
                 {
-                    PlayerId = player.Id,
-                    DueName = record.DueName,
-                    CreatedDate = createdDate,
-                    AmountCent = ParseCent(record.DueAmount),
-                    Currency = record.DueCurrency.Length > 0 ? record.DueCurrency : "EUR",
-                    IsArchived = record.DueArchived.Equals("YES", StringComparison.OrdinalIgnoreCase),
-                    PaymentStatus = paymentStatus,
-                    PaymentDate = paymentDate
+                    player = new Player { Name = record.Username, ExternalUserId = record.UserId };
+                    db.Players.Add(player);
+                    await db.SaveChangesAsync().ConfigureAwait(false);
+                    playersByName[player.Name] = player;
+                    playersCreated++;
+                }
+                else if (player.ExternalUserId is null && !string.IsNullOrWhiteSpace(record.UserId))
+                {
+                    player.ExternalUserId = record.UserId;
+                }
+
+                var createdDate = ParseDate(record.DueCreated, "dd-MM-yyyy");
+                var paymentDate = ParseDateNullable(record.UserPaymentDate, "yyyy-MM-dd");
+                var paymentStatus = record.UserPaid switch
+                {
+                    "STATUS_PAID" => PaymentStatus.Paid,
+                    "STATUS_EXEMPT" => PaymentStatus.Exempt,
+                    _ => PaymentStatus.Unpaid
                 };
-                db.Dues.Add(newDue);
-                existingDues[(player.Id, record.DueName)] = newDue;
+
+                if (existingDues.TryGetValue((player.Id, record.DueName), out var due))
+                {
+                    due.AmountCent = ParseCent(record.DueAmount);
+                    due.PaymentStatus = paymentStatus;
+                    due.PaymentDate = paymentDate;
+                    due.IsArchived = record.DueArchived.Equals("YES", StringComparison.OrdinalIgnoreCase);
+                    due.CreatedDate = createdDate;
+                }
+                else
+                {
+                    var newDue = new Due
+                    {
+                        PlayerId = player.Id,
+                        DueName = record.DueName,
+                        CreatedDate = createdDate,
+                        AmountCent = ParseCent(record.DueAmount),
+                        Currency = record.DueCurrency.Length > 0 ? record.DueCurrency : "EUR",
+                        IsArchived = record.DueArchived.Equals("YES", StringComparison.OrdinalIgnoreCase),
+                        PaymentStatus = paymentStatus,
+                        PaymentDate = paymentDate
+                    };
+                    db.Dues.Add(newDue);
+                    existingDues[(player.Id, record.DueName)] = newDue;
+                }
+
+                imported++;
+            }
+            catch (Exception ex)
+            {
+                errors.Add(new ImportError { LineNumber = lineNumber, RawValue = record.Username, Reason = ex.Message });
+                skipped++;
             }
 
-            imported++;
             if (imported % 50 == 0)
                 progress?.Report($"Beiträge: {imported} verarbeitet...");
+
+            lineNumber++;
         }
 
         await db.SaveChangesAsync().ConfigureAwait(false);
@@ -145,7 +158,8 @@ public sealed partial class CsvImportService(AppDbContext db) : ICsvImportServic
             RecordsImported = imported,
             RecordsSkipped = skipped,
             PlayersCreated = playersCreated,
-            FileType = "Dues"
+            FileType = "Dues",
+            Errors = errors
         };
     }
 
@@ -153,8 +167,9 @@ public sealed partial class CsvImportService(AppDbContext db) : ICsvImportServic
     {
         var records = ReadCsv<PunishmentCsvRecord, PunishmentCsvMap>(filePath);
         int imported = 0, skipped = 0, playersCreated = 0;
+        var errors = new List<ImportError>();
+        int lineNumber = 2;
 
-        // Delete + Reinsert
         progress?.Report("Alte Strafen werden gelöscht...");
         await db.Punishments.ExecuteDeleteAsync().ConfigureAwait(false);
 
@@ -168,31 +183,41 @@ public sealed partial class CsvImportService(AppDbContext db) : ICsvImportServic
         {
             if (string.IsNullOrWhiteSpace(record.PenatlyUser))
             {
+                errors.Add(new ImportError { LineNumber = lineNumber, RawValue = string.Empty, Reason = "Spielername leer" });
                 skipped++;
+                lineNumber++;
                 continue;
             }
 
-            if (!playersByName.TryGetValue(record.PenatlyUser, out var player))
+            try
             {
-                player = new Player { Name = record.PenatlyUser };
-                db.Players.Add(player);
-                await db.SaveChangesAsync().ConfigureAwait(false);
-                playersByName[player.Name] = player;
-                playersCreated++;
+                if (!playersByName.TryGetValue(record.PenatlyUser, out var player))
+                {
+                    player = new Player { Name = record.PenatlyUser };
+                    db.Players.Add(player);
+                    await db.SaveChangesAsync().ConfigureAwait(false);
+                    playersByName[player.Name] = player;
+                    playersCreated++;
+                }
+
+                batch.Add(new Punishment
+                {
+                    PlayerId = player.Id,
+                    CreatedDate = ParseDate(record.PenatlyCreated, "dd-MM-yyyy"),
+                    Reason = record.PenatlyReason,
+                    IsArchived = record.PenatlyArchived.Equals("YES", StringComparison.OrdinalIgnoreCase),
+                    PaidDate = ParseDateNullable(record.PenatlyPaid, "dd-MM-yyyy"),
+                    AmountCent = ParseCent(record.PenatlyAmount),
+                    Currency = "EUR"
+                });
+
+                imported++;
             }
-
-            batch.Add(new Punishment
+            catch (Exception ex)
             {
-                PlayerId = player.Id,
-                CreatedDate = ParseDate(record.PenatlyCreated, "dd-MM-yyyy"),
-                Reason = record.PenatlyReason,
-                IsArchived = record.PenatlyArchived.Equals("YES", StringComparison.OrdinalIgnoreCase),
-                PaidDate = ParseDateNullable(record.PenatlyPaid, "dd-MM-yyyy"),
-                AmountCent = ParseCent(record.PenatlyAmount),
-                Currency = "EUR"
-            });
-
-            imported++;
+                errors.Add(new ImportError { LineNumber = lineNumber, RawValue = record.PenatlyUser, Reason = ex.Message });
+                skipped++;
+            }
 
             if (batch.Count >= 200)
             {
@@ -201,6 +226,8 @@ public sealed partial class CsvImportService(AppDbContext db) : ICsvImportServic
                 batch.Clear();
                 progress?.Report($"Strafen: {imported} verarbeitet...");
             }
+
+            lineNumber++;
         }
 
         if (batch.Count > 0)
@@ -214,7 +241,8 @@ public sealed partial class CsvImportService(AppDbContext db) : ICsvImportServic
             RecordsImported = imported,
             RecordsSkipped = skipped,
             PlayersCreated = playersCreated,
-            FileType = "Punishments"
+            FileType = "Punishments",
+            Errors = errors
         };
     }
 
@@ -222,9 +250,12 @@ public sealed partial class CsvImportService(AppDbContext db) : ICsvImportServic
     {
         var records = ReadCsv<TransactionCsvRecord, TransactionCsvMap>(filePath);
         int imported = 0, skipped = 0;
+        var errors = new List<ImportError>();
+        int lineNumber = 2;
 
-        progress?.Report("Alte Transaktionen werden gelöscht...");
-        await db.Transactions.ExecuteDeleteAsync().ConfigureAwait(false);
+        // Nur CSV-importierte Transaktionen löschen — manuell erfasste bleiben erhalten
+        progress?.Report("Alte CSV-Transaktionen werden gelöscht...");
+        await db.Transactions.Where(t => !t.IsManual).ExecuteDeleteAsync().ConfigureAwait(false);
 
         var playersByName = await db.Players
             .ToDictionaryAsync(p => p.Name, StringComparer.Ordinal)
@@ -236,30 +267,41 @@ public sealed partial class CsvImportService(AppDbContext db) : ICsvImportServic
         {
             if (string.IsNullOrWhiteSpace(record.TransactionDate))
             {
+                errors.Add(new ImportError { LineNumber = lineNumber, RawValue = string.Empty, Reason = "Transaktionsdatum leer" });
                 skipped++;
+                lineNumber++;
                 continue;
             }
 
-            var (type, refName, refReason) = ParseSubject(record.TransactionSubject);
-
-            int? playerId = null;
-            if (refName is not null && playersByName.TryGetValue(refName, out var player))
-                playerId = player.Id;
-
-            batch.Add(new Transaction
+            try
             {
-                PlayerId = playerId,
-                TransactionDate = ParseDate(record.TransactionDate, "dd-MM-yyyy"),
-                AmountCent = ParseCent(record.TransactionAmount),
-                Currency = "EUR",
-                Subject = record.TransactionSubject,
-                Type = type,
-                ReferenceName = refName,
-                ReferenceReason = refReason,
-                BalanceTotal = ParseCent(record.BalanceTotal)
-            });
+                var (type, refName, refReason) = ParseSubject(record.TransactionSubject);
 
-            imported++;
+                int? playerId = null;
+                if (refName is not null && playersByName.TryGetValue(refName, out var player))
+                    playerId = player.Id;
+
+                batch.Add(new Transaction
+                {
+                    PlayerId = playerId,
+                    TransactionDate = ParseDate(record.TransactionDate, "dd-MM-yyyy"),
+                    AmountCent = ParseCent(record.TransactionAmount),
+                    Currency = "EUR",
+                    Subject = record.TransactionSubject,
+                    Type = type,
+                    IsManual = false,
+                    ReferenceName = refName,
+                    ReferenceReason = refReason,
+                    BalanceTotal = ParseCent(record.BalanceTotal)
+                });
+
+                imported++;
+            }
+            catch (Exception ex)
+            {
+                errors.Add(new ImportError { LineNumber = lineNumber, RawValue = record.TransactionDate, Reason = ex.Message });
+                skipped++;
+            }
 
             if (batch.Count >= 200)
             {
@@ -268,6 +310,8 @@ public sealed partial class CsvImportService(AppDbContext db) : ICsvImportServic
                 batch.Clear();
                 progress?.Report($"Transaktionen: {imported} verarbeitet...");
             }
+
+            lineNumber++;
         }
 
         if (batch.Count > 0)
@@ -281,7 +325,8 @@ public sealed partial class CsvImportService(AppDbContext db) : ICsvImportServic
             RecordsImported = imported,
             RecordsSkipped = skipped,
             PlayersCreated = 0,
-            FileType = "Transactions"
+            FileType = "Transactions",
+            Errors = errors
         };
     }
 

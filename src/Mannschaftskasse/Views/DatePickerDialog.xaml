@@ -1,0 +1,52 @@
+<Window x:Class="Mannschaftskasse.Views.DatePickerDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Zahlungsdatum"
+        Width="280" SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="#F7FAFC">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Text="Datum wählen:"
+                   FontSize="13" FontWeight="SemiBold"
+                   Foreground="#2D3748" Margin="0,0,0,10" />
+
+        <DatePicker Grid.Row="1" x:Name="DatePickerControl"
+                    FontSize="13" Margin="0,0,0,16"
+                    SelectedDateFormat="Short" />
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Speichern" Click="SaveButton_Click"
+                    Background="#4A90D9" Foreground="White"
+                    BorderThickness="0" Padding="16,8" FontSize="13" FontWeight="SemiBold"
+                    Cursor="Hand" Margin="0,0,8,0">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+            <Button Content="Abbrechen" Click="CancelButton_Click"
+                    Background="#A0AEC0" Foreground="White"
+                    BorderThickness="0" Padding="16,8" FontSize="13" FontWeight="SemiBold"
+                    Cursor="Hand">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+        </StackPanel>
+    </Grid>
+</Window>

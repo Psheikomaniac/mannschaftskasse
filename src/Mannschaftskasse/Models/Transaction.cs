@@ -11,6 +11,7 @@ public sealed class Transaction
     public string Currency { get; set; } = "EUR";
     public string Subject { get; set; } = string.Empty;
     public TransactionType Type { get; set; }
+    public bool IsManual { get; set; }
     public string? ReferenceName { get; set; }
     public string? ReferenceReason { get; set; }
     public int BalanceTotal { get; set; }
